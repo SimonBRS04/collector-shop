@@ -1,0 +1,18 @@
+import { defineConfig } from 'vitest/config';
+
+// Single test configuration for the whole monorepo.
+// Tests live next to each package in a "tests" folder; coverage only measures source code.
+export default defineConfig({
+  test: {
+    include: ['packages/*/tests/**/*.test.ts', 'services/*/tests/**/*.test.ts'],
+    // Allows the pipeline to pass before the first tests are written
+    passWithNoTests: true,
+    coverage: {
+      provider: 'v8',
+      include: ['packages/*/src/**/*.ts', 'services/*/src/**/*.ts'],
+      // "text" for the terminal, "lcov" for SonarQube Cloud
+      reporter: ['text', 'lcov'],
+      reportsDirectory: 'coverage',
+    },
+  },
+});
