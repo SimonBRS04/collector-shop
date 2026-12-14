@@ -1,0 +1,12 @@
+# Dependencies and generated files
+node_modules/
+dist/
+build/
+coverage/
+package-lock.json
+CHANGELOG.md
+
+# Documentation and sandbox experiments are written by hand, not formatted automatically
+*.md
+docs/
+sandbox/

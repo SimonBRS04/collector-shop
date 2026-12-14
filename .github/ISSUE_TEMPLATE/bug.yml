@@ -1,6 +1,6 @@
 name: Anomalie
 description: Écart entre le comportement observé et le comportement attendu
-labels: ["type: bug"]
+labels: ['type: bug']
 body:
   - type: textarea
     id: observed
