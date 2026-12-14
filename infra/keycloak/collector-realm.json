@@ -1,0 +1,96 @@
+{
+  "realm": "collector",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "bruteForceProtected": true,
+  "roles": {
+    "realm": [
+      { "name": "buyer", "description": "Buyer" },
+      { "name": "seller", "description": "Private seller" },
+      { "name": "admin", "description": "Platform administrator" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "collector-front",
+      "name": "Collector front-end",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:5173/*"],
+      "webOrigins": ["http://localhost:5173"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-collector-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "collector-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "collector-tester",
+      "name": "Automated tests only (acceptance and load tests)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "audience-collector-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "collector-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "seller-test",
+      "enabled": true,
+      "email": "seller-test@collector.local",
+      "emailVerified": true,
+      "firstName": "Seller",
+      "lastName": "Test",
+      "realmRoles": ["seller", "buyer"],
+      "credentials": [
+        { "type": "password", "value": "${SELLER_TEST_PASSWORD}", "temporary": false }
+      ]
+    },
+    {
+      "username": "buyer-test",
+      "enabled": true,
+      "email": "buyer-test@collector.local",
+      "emailVerified": true,
+      "firstName": "Buyer",
+      "lastName": "Test",
+      "realmRoles": ["buyer"],
+      "credentials": [{ "type": "password", "value": "${BUYER_TEST_PASSWORD}", "temporary": false }]
+    },
+    {
+      "username": "admin-test",
+      "enabled": true,
+      "email": "admin-test@collector.local",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Test",
+      "realmRoles": ["admin"],
+      "credentials": [{ "type": "password", "value": "${ADMIN_TEST_PASSWORD}", "temporary": false }]
+    }
+  ]
+}

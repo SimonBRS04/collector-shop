@@ -16,3 +16,4 @@ SQL
 create_database catalog "${CATALOG_DB_PASSWORD:?missing}"
 create_database notification "${NOTIFICATION_DB_PASSWORD:?missing}"
 create_database fraud "${FRAUD_DB_PASSWORD:?missing}"
+create_database keycloak "${KEYCLOAK_DB_PASSWORD:?missing}"
