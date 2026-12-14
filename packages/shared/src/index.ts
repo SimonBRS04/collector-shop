@@ -1,4 +1,6 @@
 // Public entry point of @collector/shared: services import only from here.
+export { authConfigSchema, createAuth, currentUser, remoteKeys } from './auth.ts';
+export type { AuthConfig, AuthOptions, AuthUser } from './auth.ts';
 export { baseConfigSchema, ConfigError, loadConfig } from './config.ts';
 export type { BaseConfig } from './config.ts';
 export { createErrorHandler, HttpError, notFoundHandler } from './errors.ts';
