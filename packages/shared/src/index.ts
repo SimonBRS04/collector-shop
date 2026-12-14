@@ -6,3 +6,4 @@ export type { BaseConfig } from './config.ts';
 export { createErrorHandler, HttpError, notFoundHandler } from './errors.ts';
 export { createLogger } from './logger.ts';
 export type { Logger } from './logger.ts';
+export { createMetrics } from './metrics.ts';
