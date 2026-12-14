@@ -1,0 +1,38 @@
+name: Anomalie
+description: Écart entre le comportement observé et le comportement attendu
+labels: ["type: bug"]
+body:
+  - type: textarea
+    id: observed
+    attributes:
+      label: Comportement observé
+      description: Version testée, étapes pour reproduire, résultat obtenu (joindre le lien vers le rapport de pipeline si possible)
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportement attendu
+      description: Exigence ou critère d'acceptation concerné
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Gravité (impact du défaut)
+      options:
+        - Bloquante
+        - Majeure
+        - Mineure
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priorité (urgence de traitement)
+      options:
+        - P1 — immédiate
+        - P2 — prochaine itération
+        - P3 — backlog
+    validations:
+      required: true
