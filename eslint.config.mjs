@@ -10,5 +10,12 @@ export default defineConfig(
   js.configs.recommended,
   tseslint.configs.recommended,
   security.configs.recommended,
+  {
+    rules: {
+      // Parameters prefixed with "_" are required by a signature but intentionally unused
+      // (e.g. "next" in an Express error handler, which Express recognises by its 4 parameters).
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
+  },
   prettier,
 );
