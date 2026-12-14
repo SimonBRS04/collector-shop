@@ -1,6 +1,6 @@
 name: User story
 description: Besoin fonctionnel exprimé du point de vue d'un utilisateur
-labels: ["type: user-story"]
+labels: ['type: user-story']
 body:
   - type: textarea
     id: story

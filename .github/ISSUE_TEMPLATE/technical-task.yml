@@ -1,6 +1,6 @@
 name: Tâche technique
 description: Travail technique (outillage, infrastructure, pipeline, documentation)
-labels: ["type: technical"]
+labels: ['type: technical']
 body:
   - type: textarea
     id: goal
