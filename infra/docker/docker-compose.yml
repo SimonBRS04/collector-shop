@@ -1,0 +1,49 @@
+# Local development environment. From the repository root:
+#   npm run env:init   (once: creates .env with random passwords)
+#   npm run dev:up     (starts everything and waits until every component is healthy)
+#   npm run dev:down   (stops everything; the data is kept in the volumes)
+name: collector
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run npm run env:init}
+      # Read by init-databases.sh to create one account per service database.
+      CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD:?run npm run env:init}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?run npm run env:init}
+      FRAUD_DB_PASSWORD: ${FRAUD_DB_PASSWORD:?run npm run env:init}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+    ports:
+      - '127.0.0.1:5432:5432' # reachable from this computer only
+    healthcheck:
+      # Checked over TCP: during the first initialisation, PostgreSQL only listens on its
+      # local socket, so the check stays red until the databases are created.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4.1-management-alpine
+    hostname: rabbitmq # RabbitMQ stores its data under its host name: it must not change
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?run npm run env:init}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?run npm run env:init}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    ports:
+      - '127.0.0.1:5672:5672' # AMQP, used by the services
+      - '127.0.0.1:15672:15672' # management console: http://localhost:15672
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  postgres-data:
+  rabbitmq-data:
