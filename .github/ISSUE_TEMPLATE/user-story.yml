@@ -1,0 +1,31 @@
+name: User story
+description: Besoin fonctionnel exprimé du point de vue d'un utilisateur
+labels: ["type: user-story"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+      value: |
+        **En tant que** …
+        **je veux** …
+        **afin de** …
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critères d'acceptation
+      description: Format Étant donné / Quand / Alors — un critère = un test d'acceptation
+      value: |
+        - [ ] **Étant donné** … **quand** … **alors** …
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Définition de « terminé »
+      value: |
+        - [ ] Tests unitaires, d'intégration et d'acceptation écrits et verts
+        - [ ] Pipeline verte (quality gate SonarQube Cloud comprise)
+        - [ ] Documentation mise à jour si nécessaire

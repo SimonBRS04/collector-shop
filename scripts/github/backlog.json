@@ -1,0 +1,479 @@
+{
+  "labels": [
+    {
+      "name": "type: user-story",
+      "color": "1D76DB",
+      "description": "Besoin fonctionnel (user story)"
+    },
+    {
+      "name": "type: technical",
+      "color": "5319E7",
+      "description": "Tâche technique"
+    },
+    {
+      "name": "type: docs",
+      "color": "0075CA",
+      "description": "Documentation et livrables"
+    },
+    {
+      "name": "type: bug",
+      "color": "D73A4A",
+      "description": "Anomalie"
+    },
+    {
+      "name": "service: catalog",
+      "color": "FBCA04",
+      "description": "Service catalog"
+    },
+    {
+      "name": "service: notification",
+      "color": "0E8A16",
+      "description": "Service notification"
+    },
+    {
+      "name": "service: fraud",
+      "color": "B60205",
+      "description": "Service fraud"
+    },
+    {
+      "name": "service: frontend",
+      "color": "BFD4F2",
+      "description": "Front React"
+    },
+    {
+      "name": "service: infra",
+      "color": "D4C5F9",
+      "description": "Infrastructure, pipeline, Kubernetes"
+    },
+    {
+      "name": "service: shared",
+      "color": "C5DEF5",
+      "description": "Code commun (packages/shared)"
+    },
+    {
+      "name": "priority: P1",
+      "color": "B60205",
+      "description": "Indispensable"
+    },
+    {
+      "name": "priority: P2",
+      "color": "D93F0B",
+      "description": "Important"
+    },
+    {
+      "name": "priority: P3",
+      "color": "FEF2C0",
+      "description": "Si le temps le permet"
+    }
+  ],
+  "milestones": [
+    {
+      "key": "M1",
+      "title": "M1 — Socle et pipeline CI",
+      "description": "Environnement de dev prêt et pipeline qui bloque le code non conforme. Terminé quand : une PR avec un test volontairement faux est bloquée et la même PR corrigée passe au vert. Grille : critères 4, 6, 7."
+    },
+    {
+      "key": "M2",
+      "title": "M2 — Mise en vente",
+      "description": "Epic A complète, testée à trois niveaux. Terminé quand : 100 % des tests d'acceptation passent et la couverture du code métier est ≥ 80 %. Grille : critères 2, 3, 7."
+    },
+    {
+      "key": "M3",
+      "title": "M3 — Changement de prix",
+      "description": "Epic B et communication entre services via RabbitMQ. Terminé quand : en docker compose, un changement de prix produit une notification et une alerte, et un consommateur arrêté ne perd rien. Grille : critères 2, 3."
+    },
+    {
+      "key": "M4",
+      "title": "M4 — Front",
+      "description": "Démonstration visuelle du parcours complet. Terminé quand : le parcours complet se joue dans le navigateur, en français et en anglais. Grille : critères 3, 10."
+    },
+    {
+      "key": "M5",
+      "title": "M5 — Déploiement et montée en charge",
+      "description": "POC en HTTPS dans Minikube et montée en charge démontrée sur l'application réelle. Terminé quand : le POC répond en HTTPS, le HPA ajoute des pods sous k6 et les 5 indicateurs sont mesurés. Grille : critères 4, 5, 6."
+    },
+    {
+      "key": "M6",
+      "title": "M6 — Sécurité et livrables",
+      "description": "Audit, remédiation et documentation. Terminé quand : chaque critère de la grille renvoie à une preuve dans le dépôt. Grille : critères 1, 6, 8, 9."
+    },
+    {
+      "key": "M7",
+      "title": "M7 — Soutenance",
+      "description": "Présentation de 20 min (démo comprise) et répétition de la modification en direct. Grille : critère 10."
+    }
+  ],
+  "issues": [
+    {
+      "milestone": "M1 — Socle et pipeline CI",
+      "title": "Outillage commun : TypeScript, ESLint, Prettier, Vitest",
+      "labels": [
+        "type: technical",
+        "service: shared",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nMettre en place les standards de code communs à tout le monorepo.\n\n## Tâches\n- [ ] Configuration TypeScript stricte partagée\n- [ ] ESLint (+ plugin security) et Prettier\n- [ ] Vitest + couverture (rapport lcov pour SonarQube Cloud)\n- [ ] Scripts npm racine : lint, format, test, build\n\n## Critère de fin\n`npm run lint` et `npm test` fonctionnent à la racine et sur chaque workspace.\n"
+    },
+    {
+      "milestone": "M1 — Socle et pipeline CI",
+      "title": "packages/shared : configuration, logs, erreurs, JWT, métriques",
+      "labels": [
+        "type: technical",
+        "service: shared",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nÉcrire une seule fois le code commun aux trois services.\n\n## Tâches\n- [ ] Lecture et validation des variables d'environnement\n- [ ] Journalisation structurée\n- [ ] Gestion centralisée des erreurs HTTP\n- [ ] Middleware de vérification JWT (jose : JWKS, émetteur, audience) et contrôle des rôles\n- [ ] Endpoint /metrics (prom-client)\n- [ ] Tests unitaires du middleware JWT\n\n## Critère de fin\nLe middleware refuse un jeton absent ou falsifié (401) et un mauvais rôle (403), tests à l'appui.\n"
+    },
+    {
+      "milestone": "M1 — Socle et pipeline CI",
+      "title": "docker compose de développement : PostgreSQL, RabbitMQ, Keycloak",
+      "labels": [
+        "type: technical",
+        "service: infra",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nLancer tout l'environnement de dev en une commande.\n\n## Tâches\n- [ ] PostgreSQL avec une base par service\n- [ ] RabbitMQ (console de gestion)\n- [ ] Keycloak + realm `collector` (rôles buyer / seller / admin, utilisateurs de test, client front PKCE)\n- [ ] Fichier .env.example à jour, aucun secret versionné\n- [ ] Section « Démarrer en local » dans le README\n\n## Critère de fin\n`docker compose up` démarre tous les composants, sondes de santé au vert.\n"
+    },
+    {
+      "milestone": "M1 — Socle et pipeline CI",
+      "title": "Pipeline CI sur pull request : lint, tests, couverture, gitleaks, npm audit",
+      "labels": [
+        "type: technical",
+        "service: infra",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nVérifier automatiquement chaque PR.\n\n## Tâches\n- [ ] Workflow GitHub Actions sur pull_request\n- [ ] Jobs lint, tests + couverture, gitleaks, npm audit (seuils de SECURITY.md)\n- [ ] Publication des rapports même en cas d'échec\n- [ ] Contrôles ajoutés aux règles de protection de main\n\n## Critère de fin\nUne PR avec un test volontairement faux est bloquée ; corrigée, elle passe au vert.\n"
+    },
+    {
+      "milestone": "M1 — Socle et pipeline CI",
+      "title": "SonarQube Cloud : projet, jeton et quality gate obligatoire",
+      "labels": [
+        "type: technical",
+        "service: infra",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nMesurer la qualité (indicateurs 2 et 3) et bloquer la dette technique.\n\n## Tâches\n- [ ] Créer l'organisation et le projet SonarQube Cloud\n- [ ] Secret SONAR_TOKEN dans GitHub\n- [ ] sonar-project.properties (sources, tests, couverture)\n- [ ] Quality gate requise sur les PR\n\n## Critère de fin\nLe résultat de la quality gate apparaît sur chaque PR et bloque la fusion en cas d'échec.\n"
+    },
+    {
+      "milestone": "M1 — Socle et pipeline CI",
+      "title": "CodeQL et Dependabot",
+      "labels": [
+        "type: technical",
+        "service: infra",
+        "priority: P2"
+      ],
+      "body": "## Objectif\nAnalyse statique de sécurité et surveillance des dépendances.\n\n## Tâches\n- [ ] Workflow CodeQL (JavaScript/TypeScript)\n- [ ] dependabot.yml (npm, GitHub Actions, Docker), messages de commit au format conventionnel\n\n## Critère de fin\nCodeQL s'exécute sur chaque PR ; Dependabot ouvre ses PR au bon format.\n"
+    },
+    {
+      "milestone": "M1 — Socle et pipeline CI",
+      "title": "Stratégie de test : politique, stratégie, plan, matrice des risques",
+      "labels": [
+        "type: docs",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nFormaliser le processus de test selon la méthode du cours (critère 7).\n\n## Tâches\n- [ ] Politique de test (principes, responsabilités)\n- [ ] Stratégie : matrice fonction / risque / impact / probabilité / priorité\n- [ ] Techniques : partitions d'équivalence, valeurs aux limites\n- [ ] Plan : niveaux de test, outils, déclencheurs CI, critères d'entrée et de sortie\n- [ ] Gestion des anomalies (gravité ≠ priorité)\n\n## Critère de fin\n`docs/` contient le document, relié aux indicateurs qualité.\n"
+    },
+    {
+      "milestone": "M2 — Mise en vente",
+      "title": "Base catalog : migrations et catégories préchargées",
+      "labels": [
+        "type: technical",
+        "service: catalog",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nCréer le schéma de données du service catalog.\n\n## Tâches\n- [ ] Migrations : boutiques, articles, photos, catégories, historique des prix\n- [ ] Catégories préchargées (créées par l'admin selon le sujet)\n- [ ] Tests d'intégration du repository\n\n## Critère de fin\nLes migrations s'appliquent sur une base vide via docker compose.\n"
+    },
+    {
+      "milestone": "M2 — Mise en vente",
+      "title": "US-A0 — Créer une boutique",
+      "labels": [
+        "type: user-story",
+        "service: catalog",
+        "priority: P1"
+      ],
+      "body": "## User story\n**En tant que** vendeur connecté\n**je veux** créer une ou plusieurs boutiques\n**afin de** regrouper mes articles par thème.\n\n## Critères d'acceptation\n- [ ] **Étant donné** un vendeur connecté, **quand** il crée une boutique avec un nom valide, **alors** elle est créée (201) et affichée « Vendeur particulier »\n- [ ] **Étant donné** un utilisateur sans rôle vendeur, **quand** il crée une boutique, **alors** l'accès est refusé (403)\n- [ ] **Étant donné** une requête sans jeton, **quand** elle crée une boutique, **alors** elle est refusée (401)\n\n## Définition de « terminé »\n- [ ] Tests unitaires, d'intégration et d'acceptation écrits et verts\n- [ ] Pipeline verte (quality gate SonarQube Cloud comprise)\n- [ ] Documentation mise à jour si nécessaire\n"
+    },
+    {
+      "milestone": "M2 — Mise en vente",
+      "title": "US-A1 — Soumettre un article",
+      "labels": [
+        "type: user-story",
+        "service: catalog",
+        "priority: P1"
+      ],
+      "body": "## User story\n**En tant que** vendeur connecté\n**je veux** soumettre un article dans une de mes boutiques\n**afin de** le proposer à la vente.\n\n## Critères d'acceptation\n- [ ] **Étant donné** des données valides, **quand** le vendeur soumet l'article, **alors** il est créé (201) et passe au contrôle automatique\n- [ ] **Étant donné** la boutique d'un autre vendeur, **quand** il y soumet un article, **alors** l'accès est refusé (403)\n- [ ] **Étant donné** un champ invalide ou une catégorie inexistante, **quand** il soumet, **alors** la réponse est 400 avec la liste des erreurs\n- [ ] **Étant donné** une requête sans jeton, **quand** elle soumet, **alors** elle est refusée (401)\n\n## Définition de « terminé »\n- [ ] Tests unitaires, d'intégration et d'acceptation écrits et verts\n- [ ] Pipeline verte (quality gate SonarQube Cloud comprise)\n- [ ] Documentation mise à jour si nécessaire\n"
+    },
+    {
+      "milestone": "M2 — Mise en vente",
+      "title": "US-A2 — Contrôle automatique des articles",
+      "labels": [
+        "type: user-story",
+        "service: catalog",
+        "priority: P1"
+      ],
+      "body": "## User story\n**En tant que** plateforme Collector\n**je veux** contrôler automatiquement chaque article soumis\n**afin de** ne publier que des annonces conformes, sans intervention humaine.\n\n## Critères d'acceptation\n- [ ] **Étant donné** un article respectant toutes les règles, **alors** son statut est `VALIDATED`\n- [ ] **Étant donné** un article sans photo, **alors** il est `REJECTED` avec le motif correspondant\n- [ ] **Étant donné** une description de 49 caractères, **alors** rejet ; de 50 caractères, **alors** acceptée (valeurs aux limites)\n- [ ] **Étant donné** un prix de 0, **alors** rejet ; de 0,01, **alors** accepté ; frais de port négatifs, **alors** rejet\n- [ ] **Étant donné** une description contenant un e-mail ou un numéro de téléphone, **alors** rejet (échanges directs interdits par le sujet)\n- [ ] Chaque règle est une fonction isolée avec ses propres tests unitaires\n\n## Définition de « terminé »\n- [ ] Tests unitaires, d'intégration et d'acceptation écrits et verts\n- [ ] Pipeline verte (quality gate SonarQube Cloud comprise)\n- [ ] Documentation mise à jour si nécessaire\n"
+    },
+    {
+      "milestone": "M2 — Mise en vente",
+      "title": "US-A3 — Consulter le catalogue sans compte",
+      "labels": [
+        "type: user-story",
+        "service: catalog",
+        "priority: P1"
+      ],
+      "body": "## User story\n**En tant que** visiteur non connecté\n**je veux** parcourir le catalogue\n**afin de** découvrir les objets en vente.\n\n## Critères d'acceptation\n- [ ] **Étant donné** des articles validés et rejetés, **quand** un visiteur consulte le catalogue sans jeton, **alors** seuls les articles `VALIDATED` sont renvoyés (200)\n- [ ] Chaque article affiche son prix, ses frais de port, ses photos et sa boutique « Vendeur particulier »\n\n## Définition de « terminé »\n- [ ] Tests unitaires, d'intégration et d'acceptation écrits et verts\n- [ ] Pipeline verte (quality gate SonarQube Cloud comprise)\n- [ ] Documentation mise à jour si nécessaire\n"
+    },
+    {
+      "milestone": "M3 — Changement de prix",
+      "title": "US-B2 — Modifier le prix d'un article",
+      "labels": [
+        "type: user-story",
+        "service: catalog",
+        "priority: P1"
+      ],
+      "body": "## User story\n**En tant que** vendeur\n**je veux** modifier le prix de mon article\n**afin de** l'ajuster au marché.\n\n## Critères d'acceptation\n- [ ] **Étant donné** le propriétaire de l'article, **quand** il modifie le prix, **alors** le nouveau prix est enregistré (200)\n- [ ] **Étant donné** un autre vendeur, **quand** il modifie le prix, **alors** l'accès est refusé (403)\n- [ ] Chaque modification est conservée dans l'historique (ancien prix, nouveau prix, date)\n- [ ] Un événement `PriceChanged` est publié dans RabbitMQ et confirmé par le broker\n\n## Définition de « terminé »\n- [ ] Tests unitaires, d'intégration et d'acceptation écrits et verts\n- [ ] Pipeline verte (quality gate SonarQube Cloud comprise)\n- [ ] Documentation mise à jour si nécessaire\n"
+    },
+    {
+      "milestone": "M3 — Changement de prix",
+      "title": "US-B1 — Mettre un article en favori",
+      "labels": [
+        "type: user-story",
+        "service: notification",
+        "priority: P1"
+      ],
+      "body": "## User story\n**En tant qu'**acheteur connecté\n**je veux** mettre un article en favori\n**afin d'**être prévenu de ses évolutions.\n\n## Critères d'acceptation\n- [ ] **Étant donné** un acheteur connecté, **quand** il ajoute un article en favori, **alors** l'abonnement est enregistré (201)\n- [ ] **Étant donné** un favori existant, **quand** il le retire, **alors** il n'est plus notifié\n- [ ] **Étant donné** une requête sans jeton, **alors** elle est refusée (401)\n\n## Définition de « terminé »\n- [ ] Tests unitaires, d'intégration et d'acceptation écrits et verts\n- [ ] Pipeline verte (quality gate SonarQube Cloud comprise)\n- [ ] Documentation mise à jour si nécessaire\n"
+    },
+    {
+      "milestone": "M3 — Changement de prix",
+      "title": "US-B3 — Être notifié d'un changement de prix",
+      "labels": [
+        "type: user-story",
+        "service: notification",
+        "priority: P1"
+      ],
+      "body": "## User story\n**En tant qu'**acheteur ayant l'article en favori\n**je veux** être notifié de son changement de prix\n**afin de** saisir une opportunité.\n\n## Critères d'acceptation\n- [ ] **Étant donné** un événement `PriceChanged`, **alors** chaque acheteur ayant l'article en favori reçoit une notification\n- [ ] **Étant donné** un acheteur connecté, **quand** il consulte « mes notifications », **alors** il ne voit que les siennes\n- [ ] **Étant donné** le service notification arrêté puis relancé, **alors** aucun événement n'est perdu\n\n## Définition de « terminé »\n- [ ] Tests unitaires, d'intégration et d'acceptation écrits et verts\n- [ ] Pipeline verte (quality gate SonarQube Cloud comprise)\n- [ ] Documentation mise à jour si nécessaire\n"
+    },
+    {
+      "milestone": "M3 — Changement de prix",
+      "title": "US-B4 — Alerte anti-fraude sur variation de prix",
+      "labels": [
+        "type: user-story",
+        "service: fraud",
+        "priority: P1"
+      ],
+      "body": "## User story\n**En tant que** responsable du back-office\n**je veux** recevoir une alerte sur les variations de prix anormales\n**afin de** détecter les fraudes.\n\n## Critères d'acceptation\n- [ ] **Étant donné** une variation de 50 %, **alors** pas d'alerte ; de 50,01 %, **alors** alerte (valeurs aux limites)\n- [ ] La baisse comme la hausse sont prises en compte (variation absolue)\n- [ ] **Étant donné** un administrateur, **quand** il consulte les alertes, **alors** il les voit ; un acheteur reçoit 403\n- [ ] Le composant reste remplaçable par un outil acheté (branché uniquement sur RabbitMQ)\n\n## Définition de « terminé »\n- [ ] Tests unitaires, d'intégration et d'acceptation écrits et verts\n- [ ] Pipeline verte (quality gate SonarQube Cloud comprise)\n- [ ] Documentation mise à jour si nécessaire\n"
+    },
+    {
+      "milestone": "M3 — Changement de prix",
+      "title": "Consommateurs RabbitMQ idempotents (dédoublonnage par eventId)",
+      "labels": [
+        "type: technical",
+        "service: notification",
+        "service: fraud",
+        "priority: P2"
+      ],
+      "body": "## Objectif\nGarantir qu'un événement reçu deux fois (livraison « au moins une fois ») n'est traité qu'une fois.\n\n## Tâches\n- [ ] Enregistrement des eventId traités\n- [ ] Test : même événement publié deux fois → un seul traitement\n\n## Critère de fin\nLe test de doublon passe pour notification et fraud.\n"
+    },
+    {
+      "milestone": "M4 — Front",
+      "title": "Socle front : routage, i18n FR/EN, connexion Keycloak (PKCE)",
+      "labels": [
+        "type: technical",
+        "service: frontend",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nPréparer le squelette de l'application React.\n\n## Tâches\n- [ ] Vite + React + TypeScript\n- [ ] Routage et mise en page accessible\n- [ ] react-i18next (FR/EN)\n- [ ] keycloak-js, flux authorization code + PKCE\n- [ ] Client API avec jeton\n\n## Critère de fin\nConnexion / déconnexion fonctionnelles, changement de langue sans rechargement.\n"
+    },
+    {
+      "milestone": "M4 — Front",
+      "title": "Page Catalogue",
+      "labels": [
+        "type: user-story",
+        "service: frontend",
+        "priority: P1"
+      ],
+      "body": "## User story\n**En tant que** visiteur\n**je veux** une page catalogue\n**afin de** parcourir les articles validés.\n\n## Critères d'acceptation\n- [ ] Les articles validés s'affichent avec prix, frais de port et photo\n- [ ] Une photo introuvable affiche une image de remplacement\n- [ ] La page est utilisable au clavier et en FR/EN\n\n## Définition de « terminé »\n- [ ] Tests unitaires, d'intégration et d'acceptation écrits et verts\n- [ ] Pipeline verte (quality gate SonarQube Cloud comprise)\n- [ ] Documentation mise à jour si nécessaire\n"
+    },
+    {
+      "milestone": "M4 — Front",
+      "title": "Page Mes boutiques et publication d'article",
+      "labels": [
+        "type: user-story",
+        "service: frontend",
+        "priority: P1"
+      ],
+      "body": "## User story\n**En tant que** vendeur\n**je veux** gérer mes boutiques et publier un article\n**afin de** mettre mes objets en vente.\n\n## Critères d'acceptation\n- [ ] Le vendeur crée une boutique et voit la liste de ses boutiques\n- [ ] Après soumission, le statut (validé / rejeté) et le motif de rejet s'affichent\n- [ ] Les erreurs de saisie s'affichent à côté du champ concerné\n\n## Définition de « terminé »\n- [ ] Tests unitaires, d'intégration et d'acceptation écrits et verts\n- [ ] Pipeline verte (quality gate SonarQube Cloud comprise)\n- [ ] Documentation mise à jour si nécessaire\n"
+    },
+    {
+      "milestone": "M4 — Front",
+      "title": "Page Modifier le prix",
+      "labels": [
+        "type: user-story",
+        "service: frontend",
+        "priority: P1"
+      ],
+      "body": "## User story\n**En tant que** vendeur\n**je veux** modifier le prix d'un de mes articles depuis l'interface\n**afin de** l'ajuster simplement.\n\n## Critères d'acceptation\n- [ ] Le nouveau prix est enregistré et l'historique s'affiche\n- [ ] Un vendeur ne voit le bouton que sur ses propres articles\n\n## Définition de « terminé »\n- [ ] Tests unitaires, d'intégration et d'acceptation écrits et verts\n- [ ] Pipeline verte (quality gate SonarQube Cloud comprise)\n- [ ] Documentation mise à jour si nécessaire\n"
+    },
+    {
+      "milestone": "M4 — Front",
+      "title": "Page Favoris et notifications",
+      "labels": [
+        "type: user-story",
+        "service: frontend",
+        "priority: P1"
+      ],
+      "body": "## User story\n**En tant qu'**acheteur\n**je veux** gérer mes favoris et lire mes notifications\n**afin de** suivre les articles qui m'intéressent.\n\n## Critères d'acceptation\n- [ ] L'acheteur ajoute / retire un favori depuis le catalogue\n- [ ] Les notifications de changement de prix s'affichent, les plus récentes en premier\n\n## Définition de « terminé »\n- [ ] Tests unitaires, d'intégration et d'acceptation écrits et verts\n- [ ] Pipeline verte (quality gate SonarQube Cloud comprise)\n- [ ] Documentation mise à jour si nécessaire\n"
+    },
+    {
+      "milestone": "M4 — Front",
+      "title": "Test d'accessibilité automatisé (axe-core)",
+      "labels": [
+        "type: technical",
+        "service: frontend",
+        "priority: P3"
+      ],
+      "body": "## Objectif\nVérifier automatiquement l'accessibilité des pages (exigence du sujet).\n\n## Tâches\n- [ ] Contrôle axe-core des 4 pages\n- [ ] Exécution dans la CI\n\n## Critère de fin\nAucune violation critique sur les 4 pages.\n"
+    },
+    {
+      "milestone": "M5 — Déploiement et montée en charge",
+      "title": "Dockerfiles multi-stage non-root (3 services + front)",
+      "labels": [
+        "type: technical",
+        "service: infra",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nConstruire des images légères et sûres.\n\n## Tâches\n- [ ] Dockerfile multi-stage par service, utilisateur non-root\n- [ ] Image du front servie par Nginx non-root\n- [ ] .dockerignore\n\n## Critère de fin\nLes 4 images se construisent et démarrent sans privilège root.\n"
+    },
+    {
+      "milestone": "M5 — Déploiement et montée en charge",
+      "title": "Pipeline CD : build, Trivy + SBOM, publication GHCR",
+      "labels": [
+        "type: technical",
+        "service: infra",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nProduire et publier des images vérifiées après fusion sur main.\n\n## Tâches\n- [ ] Build des images\n- [ ] Scan Trivy (seuils de SECURITY.md) et SBOM\n- [ ] Publication sur GHCR, tag version + SHA\n\n## Critère de fin\nUne image vulnérable au-delà du seuil n'est pas publiée.\n"
+    },
+    {
+      "milestone": "M5 — Déploiement et montée en charge",
+      "title": "Manifestes Kubernetes (Kustomize) : namespace, Ingress TLS, Secrets, NetworkPolicy, HPA, ServiceMonitor",
+      "labels": [
+        "type: technical",
+        "service: infra",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nDécrire le déploiement complet du POC dans Minikube.\n\n## Tâches\n- [ ] Namespace collector, Deployments, Services, sondes, limites de ressources\n- [ ] Ingress HTTPS (ClusterIssuer collector-ca)\n- [ ] Secrets générés par script (rien dans Git)\n- [ ] NetworkPolicy entre services\n- [ ] HPA du catalog, ServiceMonitor par service\n\n## Critère de fin\n`kubectl apply -k` déploie le POC accessible en HTTPS.\n"
+    },
+    {
+      "milestone": "M5 — Déploiement et montée en charge",
+      "title": "Runner auto-hébergé et déploiement protégé (livraison continue)",
+      "labels": [
+        "type: technical",
+        "service: infra",
+        "priority: P2"
+      ],
+      "body": "## Objectif\nDéployer sur Minikube depuis la pipeline, avec approbation manuelle.\n\n## Tâches\n- [ ] Runner auto-hébergé sur le poste\n- [ ] Environment GitHub protégé (approbation)\n- [ ] Déploiement uniquement depuis main, jamais sur PR\n- [ ] Tests de fumée après déploiement\n\n## Critère de fin\nUne fusion sur main propose un déploiement qui s'exécute après approbation.\n"
+    },
+    {
+      "milestone": "M5 — Déploiement et montée en charge",
+      "title": "Test de charge k6 sur le catalogue et tableau de bord Grafana du POC",
+      "labels": [
+        "type: technical",
+        "service: catalog",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nDémontrer la montée en charge sur l'application réelle (critère 5) et mesurer l'indicateur 5.\n\n## Tâches\n- [ ] Scénario k6 sur le catalogue via l'Ingress HTTPS\n- [ ] Tableau de bord Grafana du POC (débit, p95, pods, CPU, erreurs)\n- [ ] Plusieurs exécutions, résultats consignés\n\n## Critère de fin\nLe HPA ajoute des pods sous charge ; p95 et taux d'erreur mesurés et documentés.\n"
+    },
+    {
+      "milestone": "M5 — Déploiement et montée en charge",
+      "title": "Scan DAST OWASP ZAP",
+      "labels": [
+        "type: technical",
+        "service: infra",
+        "priority: P3"
+      ],
+      "body": "## Objectif\nTester l'application déployée de l'extérieur.\n\n## Tâches\n- [ ] Scan ZAP baseline sur le POC déployé\n- [ ] Rapport conservé et analysé\n\n## Critère de fin\nRapport ZAP disponible et pris en compte dans l'audit.\n"
+    },
+    {
+      "milestone": "M6 — Sécurité et livrables",
+      "title": "Audit de sécurité de la version 1",
+      "labels": [
+        "type: docs",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nAnalyser les résultats réels des tests, des scans et de la charge (phase 3).\n\n## Tâches\n- [ ] Synthèse CodeQL, SonarQube Cloud, npm audit, Trivy, ZAP\n- [ ] Analyse des résultats de charge\n- [ ] Vulnérabilités potentielles identifiées\n\n## Critère de fin\nDocument d'audit dans `docs/`.\n"
+    },
+    {
+      "milestone": "M6 — Sécurité et livrables",
+      "title": "Plan de remédiation priorisé et justifié",
+      "labels": [
+        "type: docs",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nProposer des actions de sécurité adaptées au contexte, priorisées (critère 8).\n\n## Tâches\n- [ ] Actions classées par risque\n- [ ] Justification de chaque priorité\n- [ ] Reprendre les constats du bac à sable (DLQ, idempotence, CA de production, HA)\n\n## Critère de fin\nPlan validé, chaque action reliée à un risque.\n"
+    },
+    {
+      "milestone": "M6 — Sécurité et livrables",
+      "title": "SLO du catalogue et métriques DORA",
+      "labels": [
+        "type: docs",
+        "priority: P2"
+      ],
+      "body": "## Objectif\nCompléter les indicateurs par un objectif de service et la performance de livraison.\n\n## Tâches\n- [ ] SLO (ex. 99 % des requêtes catalogue < 500 ms)\n- [ ] Métriques DORA mesurées sur l'historique GitHub\n\n## Critère de fin\nSLO et DORA documentés avec leurs mesures.\n"
+    },
+    {
+      "milestone": "M6 — Sécurité et livrables",
+      "title": "Rédaction des livrables docs/ et README d'exécution du POC",
+      "labels": [
+        "type: docs",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nRendre tous les éléments évalués disponibles et présentables.\n\n## Tâches\n- [ ] Processus qualité, compétences, exigences et backlog, architecture\n- [ ] Mesures des 5 indicateurs\n- [ ] README : installer, lancer, tester le POC\n\n## Critère de fin\nChaque critère de la grille renvoie à une preuve dans le dépôt.\n"
+    },
+    {
+      "milestone": "M6 — Sécurité et livrables",
+      "title": "Révision du code et de la pipeline : branche verte, branche fautive en échec",
+      "labels": [
+        "type: technical",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nDémontrer le fonctionnement de la pipeline sur des cas réels.\n\n## Tâches\n- [ ] Branche feat/ : pipeline verte et fusion\n- [ ] Branche volontairement fautive : pipeline rouge et fusion bloquée\n- [ ] Historique propre : main, feat/, fix/, versions taguées\n\n## Critère de fin\nLes deux démonstrations sont reproductibles et capturées.\n"
+    },
+    {
+      "milestone": "M7 — Soutenance",
+      "title": "Support de présentation",
+      "labels": [
+        "type: docs",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nPréparer un support lisible pour 20 minutes.\n\n## Tâches\n- [ ] Schémas lisibles (architecture, CI/CD, interactions)\n- [ ] Trame alignée sur la grille\n\n## Critère de fin\nSupport relu et minuté.\n"
+    },
+    {
+      "milestone": "M7 — Soutenance",
+      "title": "Démo scriptée et vidéo de secours",
+      "labels": [
+        "type: docs",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nLimiter l'« effet démo ».\n\n## Tâches\n- [ ] Script de démo minuté dans les 20 min\n- [ ] Vidéo de secours enregistrée\n\n## Critère de fin\nDémo répétée sans accroc.\n"
+    },
+    {
+      "milestone": "M7 — Soutenance",
+      "title": "Répétition de 3 modifications en direct",
+      "labels": [
+        "type: technical",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nSe préparer à la modification demandée à l'oral.\n\n## Tâches\n- [ ] Ajouter une règle de contrôle\n- [ ] Changer le seuil anti-fraude\n- [ ] Ajouter un champ à un article\n\n## Critère de fin\nChaque modification réalisée par Simon, tests et pipeline au vert.\n"
+    },
+    {
+      "milestone": "M7 — Soutenance",
+      "title": "Relecture finale critère par critère",
+      "labels": [
+        "type: docs",
+        "priority: P1"
+      ],
+      "body": "## Objectif\nVérifier chacun des 10 critères de la grille.\n\n## Tâches\n- [ ] Une preuve par critère\n- [ ] Points faibles traités ou assumés\n\n## Critère de fin\nGrille relue, aucun critère sans preuve.\n"
+    }
+  ]
+}

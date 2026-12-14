@@ -46,5 +46,13 @@ Gérées automatiquement par **release-please** à partir des titres de PR fusio
 1. Créer ou choisir le ticket (GitHub Issues).
 2. `git switch -c feat/<nom>` depuis `main` à jour.
 3. Commits réguliers au format ci-dessus.
-4. `git push -u origin feat/<nom>` puis ouvrir la PR (`Closes #<numéro du ticket>` dans la description).
-5. Pipeline verte → *Squash and merge*.
+4. Publier la branche et ouvrir la PR (`Closes #<numéro du ticket>` dans la description) :
+   ```powershell
+   git push -u origin feat/<nom>
+   gh pr create --fill --base main
+   ```
+5. Demander la fusion automatique : GitHub fusionne (*squash*) dès que la pipeline est verte ; si elle échoue, la PR reste ouverte.
+   ```powershell
+   gh pr merge --squash --delete-branch --auto
+   ```
+6. Revenir sur `main` à jour : `git switch main` puis `git pull`.
