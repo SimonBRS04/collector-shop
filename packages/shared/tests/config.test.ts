@@ -12,7 +12,7 @@ describe('loadConfig', () => {
   it('converts the port from text to a number', () => {
     const config = loadConfig(baseConfigSchema, { PORT: '8080' });
 
-    expect(config.PORT).toBe(8081);
+    expect(config.PORT).toBe(8080);
   });
 
   it.each(['0', '65536', 'abc'])('rejects the invalid port "%s"', (port) => {
