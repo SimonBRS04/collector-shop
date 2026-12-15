@@ -78,3 +78,4 @@ flowchart LR
 - RabbitMQ : ajouter une file de lettres mortes et rendre les consommateurs idempotents (dédoublonnage par `eventId`).
 - Charge : un pod sur quatre quasi inactif (hypothèse : connexions *keep-alive* réparties par connexion) ; capacité maximale atteinte sur ce poste (pods à leur limite CPU, HPA à 4).
 - Production : remplacer la CA auto-signée par Let's Encrypt, répliquer Keycloak et RabbitMQ.
+- Manifestes Kubernetes : l'analyse SonarQube Cloud du bac à sable (15/12/2026) signale l'absence de réservations et de limites (CPU, mémoire, stockage) et le montage inutile du jeton de compte de service. Le bac à sable reste inchangé (preuve) et est exclu de l'analyse ; les manifestes du POC (`infra/k8s/`) devront définir `resources.requests` / `limits` et `automountServiceAccountToken: false`, et sont analysés.

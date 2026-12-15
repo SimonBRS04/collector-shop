@@ -1,5 +1,5 @@
 # Quality and security checks, run on every pull request and on main.
-# Both jobs are required checks of main: a red job blocks the merge.
+# Every job is a required check of main: a red job blocks the merge.
 # Third-party actions are pinned to a commit SHA (a tag can be moved); Dependabot updates them.
 name: CI
 
@@ -28,7 +28,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      # --ignore-scripts: no dependency may run code while it is being installed.
+      - run: npm ci --ignore-scripts
       - name: Format
         run: npm run format:check
       - name: Lint
@@ -59,7 +60,7 @@ jobs:
           persist-credentials: false
       - name: Install gitleaks
         run: |
-          curl -sSfL -o gitleaks.tar.gz \
+          curl -sSfL --proto '=https' --tlsv1.2 -o gitleaks.tar.gz \
             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
           echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum --check
           tar -xzf gitleaks.tar.gz gitleaks
@@ -72,3 +73,21 @@ jobs:
       - name: Dependencies (npm audit, high and critical)
         # Threshold defined in SECURITY.md. Reads package-lock.json: no installation needed.
         run: npm audit --audit-level=high
+
+  sonarqube:
+    name: SonarQube
+    needs: quality # reuses its coverage report instead of running the tests again
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # whole history: SonarQube Cloud tells new code from old code
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage
+          path: coverage/
+      - name: Analysis and quality gate
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
