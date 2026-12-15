@@ -1,0 +1,6 @@
+# Findings reviewed and confirmed as false positives (see docs/adr/0004).
+# One fingerprint per line: only this finding is ignored, the rule keeps checking everything else.
+
+# "5432/keycloak" in a JDBC URL (port and database name), not a secret.
+# The password is read from a Kubernetes Secret on the next lines (secretKeyRef).
+ebfe6cd7be65657a14253f2cce74fa2cecb5057e:sandbox/02-keycloak/30-keycloak.yaml:generic-api-key:40

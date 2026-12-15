@@ -13,6 +13,8 @@ export default defineConfig({
       // "text" for the terminal, "lcov" for SonarQube Cloud
       reporter: ['text', 'lcov'],
       reportsDirectory: 'coverage',
+      // Quality indicator 2: below 80 %, the tests fail, locally as in the pipeline.
+      thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
   },
 });
