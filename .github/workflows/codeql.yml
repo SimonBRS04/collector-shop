@@ -1,0 +1,43 @@
+# Security analysis of the code (SAST) by CodeQL: injections, unsafe data flows...
+# Results appear on the pull request and in the Security tab. Critical and high alerts
+# block the merge (code scanning rule of main, see SECURITY.md).
+name: CodeQL
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Every Monday: new detection rules are published even when the code does not change.
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # publish the results in the Security tab
+    strategy:
+      fail-fast: false
+      matrix:
+        # TypeScript code and the GitHub Actions workflows themselves.
+        language: [javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none # interpreted languages: nothing to compile
+          # Same scope as SonarQube Cloud: the finished experiments are not analysed.
+          config: |
+            paths-ignore:
+              - sandbox
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}
