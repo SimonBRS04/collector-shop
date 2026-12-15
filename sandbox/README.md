@@ -1,7 +1,7 @@
 # Bac à sable — expérimentations technologiques
 
 Chaque expérience teste **une** technologie clé, isolée dans son propre namespace du cluster `collector-poc`, avant son intégration dans l'application.
-La synthèse (environnement, étapes, difficultés, résultats, décision) est rédigée dans [`docs/05-protocole-experimentation.md`](../docs/05-protocole-experimentation.md).
+La synthèse (environnement, étapes, difficultés, résultats, décision) est rédigée dans [`docs/protocole-experimentation.md`](../docs/protocole-experimentation.md).
 
 | # | Dossier | Technologie | Namespace | Statut |
 |---|---|---|---|---|
