@@ -19,7 +19,10 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "env:init": "node scripts/dev/init-env.js",
+    "dev:up": "docker compose -f infra/docker/docker-compose.yml --env-file .env up -d --wait",
+    "dev:down": "docker compose -f infra/docker/docker-compose.yml --env-file .env down"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -28,6 +31,7 @@
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-security": "^4.2.1",
+    "globals": "^17.15.0",
     "prettier": "^3.10.3",
     "typescript": "~6.0",
     "typescript-eslint": "^8.75.0",

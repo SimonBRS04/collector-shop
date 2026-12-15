@@ -1,0 +1,89 @@
+# Local development environment. From the repository root:
+#   npm run env:init   (once: creates .env with random passwords)
+#   npm run dev:up     (starts everything and waits until every component is healthy)
+#   npm run dev:down   (stops everything; the data is kept in the volumes)
+name: collector
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run npm run env:init}
+      # Read by init-databases.sh to create one account per service database.
+      CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD:?run npm run env:init}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?run npm run env:init}
+      FRAUD_DB_PASSWORD: ${FRAUD_DB_PASSWORD:?run npm run env:init}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?run npm run env:init}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+    ports:
+      - '127.0.0.1:5432:5432' # reachable from this computer only
+    healthcheck:
+      # Checked over TCP: during the first initialisation, PostgreSQL only listens on its
+      # local socket, so the check stays red until the databases are created.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4.1-management-alpine
+    hostname: rabbitmq # RabbitMQ stores its data under its host name: it must not change
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?run npm run env:init}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?run npm run env:init}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    ports:
+      - '127.0.0.1:5672:5672' # AMQP, used by the services
+      - '127.0.0.1:15672:15672' # management console: http://localhost:15672
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.7.2
+    # Development mode (plain HTTP on localhost); the Minikube deployment uses "start".
+    # --import-realm creates the collector realm on the first start only.
+    command: ['start-dev', '--import-realm']
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?run npm run env:init}
+      KC_HEALTH_ENABLED: 'true'
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?run npm run env:init}
+      # Replace the ${...} placeholders of the realm file during the import.
+      SELLER_TEST_PASSWORD: ${SELLER_TEST_PASSWORD:?run npm run env:init}
+      BUYER_TEST_PASSWORD: ${BUYER_TEST_PASSWORD:?run npm run env:init}
+      ADMIN_TEST_PASSWORD: ${ADMIN_TEST_PASSWORD:?run npm run env:init}
+    volumes:
+      - ../keycloak/collector-realm.json:/opt/keycloak/data/import/collector-realm.json:ro
+    ports:
+      - '127.0.0.1:8080:8080' # login pages and admin console: http://localhost:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # The image has no curl: bash asks the management port (9000) whether Keycloak is ready.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+volumes:
+  postgres-data:
+  rabbitmq-data:

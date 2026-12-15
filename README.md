@@ -18,7 +18,7 @@ Fonctionnalité métier du POC : **mise en vente d'un article** (contrôle autom
 | `tests/security/` | Configuration OWASP ZAP et tests d'accessibilité |
 | `sandbox/` | Expérimentations technologiques isolées (une par dossier), préalables à l'intégration |
 | `docs/` | Livrables écrits et décisions d'architecture (`adr/`) |
-| `scripts/` | Scripts d'installation et de déploiement (PowerShell) |
+| `scripts/` | Scripts d'installation et de déploiement (`dev/` : environnement local, `github/` : dépôt et tickets) |
 
 ## Structure d'un service
 
@@ -37,13 +37,32 @@ services/<nom>/
 
 ## Prérequis
 
-- Node.js ≥ 22 (version cible : 24 LTS, voir `.nvmrc`)
-- Docker Desktop
-- Minikube, kubectl
+- Node.js 26 LTS (voir `.nvmrc`)
+- Docker Desktop, lancé
+- Minikube, kubectl (déploiement uniquement)
 
-## Démarrage
+## Démarrer en local
 
-*À compléter au fil du projet.*
+```powershell
+npm ci             # installe les dépendances
+npm run env:init   # crée .env avec des mots de passe aléatoires (jamais versionné)
+npm run dev:up     # démarre PostgreSQL, RabbitMQ et Keycloak, attend qu'ils soient prêts
+```
+
+| Composant | Adresse | Connexion |
+|---|---|---|
+| PostgreSQL | `localhost:5432` | une base et un compte par service : `catalog`, `notification`, `fraud` |
+| RabbitMQ (console) | http://localhost:15672 | `collector` / `RABBITMQ_PASSWORD` |
+| Keycloak (console) | http://localhost:8080 | `admin` / `KEYCLOAK_ADMIN_PASSWORD` |
+
+Utilisateurs de test du realm `collector` : `seller-test` (seller, buyer), `buyer-test` (buyer), `admin-test` (admin). Tous les mots de passe sont dans `.env`. Les ports ne sont ouverts que sur `127.0.0.1`.
+
+| Besoin | Commande |
+|---|---|
+| Arrêter (données conservées) | `npm run dev:down` |
+| Repartir de zéro (données supprimées) | `npm run dev:down -- -v` |
+| Nouvelle variable dans `.env.example` | `npm run env:init` (complète `.env` sans rien écraser) |
+| Vérifier le code avant un commit | `npm run lint`, `npm run typecheck`, `npm run test:coverage`, `npm run format:check` |
 
 ## Documentation
 
