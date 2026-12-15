@@ -1,0 +1,37 @@
+# Weekly dependency updates, reviewed like any other pull request (no automatic merge).
+# Minor and patch updates are grouped in one pull request per ecosystem; major updates
+# come one by one, as they may break something.
+# Security fixes do not wait for the schedule: they are opened as soon as a vulnerability
+# is published ("Dependabot security updates" repository setting).
+# Titles look like "chore: bump ...", accepted by the "Validate PR title" check.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions # also updates the pinned commit SHA
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker-compose # images of infra/docker/docker-compose.yml
+    directory: /infra/docker
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      images-minor-and-patch:
+        update-types: [minor, patch]
