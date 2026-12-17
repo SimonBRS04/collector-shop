@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/SimonBRS04/collector-shop/compare/v0.2.0...v0.3.0) (2026-12-17)
+
+
+### Fonctionnalités
+
+* **catalog:** add service skeleton and database ([#62](https://github.com/SimonBRS04/collector-shop/issues/62)) ([9b28954](https://github.com/SimonBRS04/collector-shop/commit/9b2895405eb36ed1c31a4c72e91cb582c1d10aeb))
+* **catalog:** create a shop ([#64](https://github.com/SimonBRS04/collector-shop/issues/64)) ([3277b0d](https://github.com/SimonBRS04/collector-shop/commit/3277b0d8aa00e8e51d8ac4da40d36aa32a5eb079))
+* **catalog:** public catalog of validated articles ([#67](https://github.com/SimonBRS04/collector-shop/issues/67)) ([335d70a](https://github.com/SimonBRS04/collector-shop/commit/335d70a8fda8df36116d773fd5f55232fd1dbaf6)), closes [#15](https://github.com/SimonBRS04/collector-shop/issues/15)
+* **catalog:** submit an article with automatic control ([#66](https://github.com/SimonBRS04/collector-shop/issues/66)) ([4685fdd](https://github.com/SimonBRS04/collector-shop/commit/4685fdd133893cf9ab7272d7a273a40a03547f09))
+* **infra:** run the catalog service in a container ([#65](https://github.com/SimonBRS04/collector-shop/issues/65)) ([0056e06](https://github.com/SimonBRS04/collector-shop/commit/0056e067c22d7f599bd135419c0f100c4a30ab42))
+
 ## [0.2.0](https://github.com/SimonBRS04/collector-shop/compare/v0.1.0...v0.2.0) (2026-12-17)
 
 
