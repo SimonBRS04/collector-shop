@@ -21,6 +21,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "env:init": "node scripts/dev/init-env.js",
+    "seed:demo": "node scripts/dev/seed-demo.js",
     "dev:up": "docker compose -f infra/docker/docker-compose.yml --env-file .env up -d --build --wait",
     "dev:down": "docker compose -f infra/docker/docker-compose.yml --env-file .env down"
   },
