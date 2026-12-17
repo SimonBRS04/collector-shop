@@ -26,3 +26,8 @@ export async function findShopsByOwner(db: Database, ownerId: string): Promise<S
   );
   return rows;
 }
+
+export async function findShopById(db: Database, id: string): Promise<Shop | undefined> {
+  const { rows } = await db.query<Shop>(`SELECT ${SHOP_COLUMNS} FROM shops WHERE id = $1`, [id]);
+  return rows[0];
+}

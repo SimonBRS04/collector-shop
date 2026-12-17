@@ -10,3 +10,8 @@ export async function listCategories(db: Database): Promise<Category[]> {
   const { rows } = await db.query<Category>('SELECT id, name FROM categories ORDER BY name');
   return rows;
 }
+
+export async function categoryExists(db: Database, id: string): Promise<boolean> {
+  const { rowCount } = await db.query('SELECT 1 FROM categories WHERE id = $1', [id]);
+  return rowCount === 1;
+}

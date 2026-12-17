@@ -27,6 +27,7 @@ Chaque PR qui rencontre une difficulté ajoute sa ligne.
 | Alertes de vulnérabilité Dependabot inactives | Désactivées par défaut sur le dépôt | Alertes et correctifs de sécurité Dependabot activés | Paramètres du dépôt (15/12/2026) |
 | Mot de passe écrit en dur dans la CI | PostgreSQL de test configuré avec un mot de passe dans `ci.yml` ; détecté par SonarQube (note de sécurité C) | PostgreSQL de CI sans mot de passe (connexion locale de confiance) | PR #62, [capture](captures/pr-62-sonarqube-mot-de-passe-bloque.png) |
 | Route sans limitation de débit | Une route interrogeant la base pouvait être appelée sans limite (déni de service) ; détecté par CodeQL (gravité élevée) | Limitation de débit par client sur toutes les routes (`express-rate-limit`, 429) | PR #62 |
+| Détection des e-mails potentiellement lente (ReDoS) | Une première expression régulière était signalée par le plugin de sécurité d'ESLint ; sa version simplifiée restait « super-linéaire » pour SonarQube (un texte piégé pouvait ralentir le serveur) | Recherche mot par mot, avec une expression ancrée au début et à la fin du mot : temps linéaire | PR #66 |
 
 ## Infrastructure
 
