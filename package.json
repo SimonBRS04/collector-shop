@@ -1,6 +1,6 @@
 {
   "name": "collector",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Collector.shop — POC de plateforme de vente d'objets de collection entre particuliers",
