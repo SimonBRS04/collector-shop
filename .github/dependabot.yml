@@ -44,3 +44,14 @@ updates:
       # it needs a planned migration (dump and restore), not an automatic update.
       - dependency-name: postgres
         update-types: ['version-update:semver-major']
+
+  - package-ecosystem: docker # base image of the service Dockerfiles (node:26-alpine)
+    directories:
+      - /services/catalog
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      base-images-minor-and-patch:
+        update-types: [minor, patch]

@@ -46,7 +46,7 @@ services/<nom>/
 ```powershell
 npm ci             # installe les dépendances
 npm run env:init   # crée .env avec des mots de passe aléatoires (jamais versionné)
-npm run dev:up     # démarre PostgreSQL, RabbitMQ et Keycloak, attend qu'ils soient prêts
+npm run dev:up     # construit les services, démarre l'environnement, attend qu'il soit prêt
 ```
 
 | Composant | Adresse | Connexion |
@@ -54,6 +54,7 @@ npm run dev:up     # démarre PostgreSQL, RabbitMQ et Keycloak, attend qu'ils so
 | PostgreSQL | `localhost:5432` | une base et un compte par service : `catalog`, `notification`, `fraud` |
 | RabbitMQ (console) | http://localhost:15672 | `collector` / `RABBITMQ_PASSWORD` |
 | Keycloak (console) | http://localhost:8080 | `admin` / `KEYCLOAK_ADMIN_PASSWORD` |
+| Service catalog (API) | http://localhost:3001 | Jeton Keycloak (`/health/live` sans jeton) |
 
 Utilisateurs de test du realm `collector` : `seller-test` (seller, buyer), `buyer-test` (buyer), `admin-test` (admin). Tous les mots de passe sont dans `.env`. Les ports ne sont ouverts que sur `127.0.0.1`.
 
