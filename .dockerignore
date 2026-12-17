@@ -1,0 +1,14 @@
+# Files never sent to "docker build": secrets, history, local dependencies, tests, documentation.
+.env
+.env.*
+.git
+.github
+**/node_modules
+**/coverage
+**/tests
+docs
+sandbox
+infra
+scripts
+frontend
+*.md
