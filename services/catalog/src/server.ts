@@ -8,7 +8,7 @@ import { createPool } from './database.ts';
 const config = loadCatalogConfig();
 const logger = createLogger('catalog', config.LOG_LEVEL);
 const pool = createPool(config.DATABASE_URL);
-const app = createApp({ db: pool, logger });
+const app = createApp({ db: pool, logger, rateLimitPerMinute: config.RATE_LIMIT_PER_MINUTE });
 
 const server = app.listen(config.PORT, () => {
   logger.info({ port: config.PORT }, 'catalog service started');

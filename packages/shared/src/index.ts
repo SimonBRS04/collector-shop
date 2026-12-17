@@ -7,3 +7,4 @@ export { createErrorHandler, HttpError, notFoundHandler } from './errors.ts';
 export { createLogger } from './logger.ts';
 export type { Logger } from './logger.ts';
 export { createMetrics } from './metrics.ts';
+export { createRateLimiter } from './rate-limit.ts';

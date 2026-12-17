@@ -19,20 +19,26 @@ function fakeDb(available: boolean): Database {
 
 describe('health probes', () => {
   it('reports the process alive', async () => {
-    const response = await request(createApp({ db: fakeDb(true), logger })).get('/health/live');
+    const response = await request(
+      createApp({ db: fakeDb(true), logger, rateLimitPerMinute: 100 }),
+    ).get('/health/live');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'UP' });
   });
 
   it('reports ready when the database answers', async () => {
-    const response = await request(createApp({ db: fakeDb(true), logger })).get('/health/ready');
+    const response = await request(
+      createApp({ db: fakeDb(true), logger, rateLimitPerMinute: 100 }),
+    ).get('/health/ready');
 
     expect(response.status).toBe(200);
   });
 
   it('reports not ready (503) when the database is unreachable', async () => {
-    const response = await request(createApp({ db: fakeDb(false), logger })).get('/health/ready');
+    const response = await request(
+      createApp({ db: fakeDb(false), logger, rateLimitPerMinute: 100 }),
+    ).get('/health/ready');
 
     expect(response.status).toBe(503);
     expect(response.body).toEqual({ error: 'Database unavailable' });
@@ -41,21 +47,36 @@ describe('health probes', () => {
 
 describe('application', () => {
   it('sends defensive headers and hides the framework', async () => {
-    const response = await request(createApp({ db: fakeDb(true), logger })).get('/health/live');
+    const response = await request(
+      createApp({ db: fakeDb(true), logger, rateLimitPerMinute: 100 }),
+    ).get('/health/live');
 
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['x-powered-by']).toBeUndefined();
   });
 
   it('exposes the Prometheus metrics of the catalog service', async () => {
-    const response = await request(createApp({ db: fakeDb(true), logger })).get('/metrics');
+    const response = await request(
+      createApp({ db: fakeDb(true), logger, rateLimitPerMinute: 100 }),
+    ).get('/metrics');
 
     expect(response.status).toBe(200);
     expect(response.text).toContain('service="catalog"');
   });
 
+  it('limits the number of requests per client (429)', async () => {
+    const app = createApp({ db: fakeDb(true), logger, rateLimitPerMinute: 1 });
+    await request(app).get('/health/ready');
+
+    const response = await request(app).get('/health/ready');
+
+    expect(response.status).toBe(429);
+  });
+
   it('answers 404 on an unknown route', async () => {
-    const response = await request(createApp({ db: fakeDb(true), logger })).get('/nothing');
+    const response = await request(
+      createApp({ db: fakeDb(true), logger, rateLimitPerMinute: 100 }),
+    ).get('/nothing');
 
     expect(response.status).toBe(404);
   });
