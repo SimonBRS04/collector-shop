@@ -6,7 +6,12 @@ describe('loadConfig', () => {
   it('applies the default values when variables are not set', () => {
     const config = loadConfig(baseConfigSchema, {});
 
-    expect(config).toEqual({ NODE_ENV: 'development', PORT: 3000, LOG_LEVEL: 'info' });
+    expect(config).toEqual({
+      NODE_ENV: 'development',
+      PORT: 3000,
+      LOG_LEVEL: 'info',
+      RATE_LIMIT_PER_MINUTE: 600,
+    });
   });
 
   it('converts the port from text to a number', () => {

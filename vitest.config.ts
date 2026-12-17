@@ -10,6 +10,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['packages/*/src/**/*.ts', 'services/*/src/**/*.ts'],
+      // Entry points only wire things together (start, stop); their logic lives in tested modules.
+      exclude: ['services/*/src/server.ts'],
       // "text" for the terminal, "lcov" for SonarQube Cloud
       reporter: ['text', 'lcov'],
       reportsDirectory: 'coverage',
