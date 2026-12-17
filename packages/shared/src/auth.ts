@@ -81,6 +81,9 @@ export function createAuth(options: AuthOptions) {
   return { requireAuth, requireRole };
 }
 
+/** The two middlewares built by createAuth, as passed to the routes. */
+export type Auth = ReturnType<typeof createAuth>;
+
 /** Returns the user set by requireAuth. Answers 401 if the route was not protected by it. */
 export function currentUser(res: Response): AuthUser {
   const user = res.locals.user as AuthUser | undefined;

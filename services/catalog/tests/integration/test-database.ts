@@ -42,6 +42,10 @@ export async function createTestDatabase(): Promise<TestDatabase> {
     migrationsTable: 'pgmigrations',
     schema,
     createSchema: true,
+    // The migration lock is shared by the whole database: test files that run in parallel would
+    // block each other. Each test file migrates its own schema, so the lock is not needed here
+    // (the real migrations, npm run migrate, keep it).
+    noLock: true,
     log: () => {}, // keep the test output readable
   });
 
