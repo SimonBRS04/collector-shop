@@ -10,6 +10,7 @@ import express from 'express';
 import helmet from 'helmet';
 import type { Database } from './database.ts';
 import { articlesRouter } from './routes/articles.routes.ts';
+import { catalogRouter } from './routes/catalog.routes.ts';
 import { healthRouter } from './routes/health.routes.ts';
 import { shopsRouter } from './routes/shops.routes.ts';
 
@@ -35,6 +36,7 @@ export function createApp({ db, logger, auth, rateLimitPerMinute }: Dependencies
 
   app.get('/metrics', metricsHandler);
   app.use(healthRouter(db));
+  app.use(catalogRouter(db));
   app.use(shopsRouter(db, auth));
   app.use(articlesRouter(db, auth));
 
