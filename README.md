@@ -62,6 +62,7 @@ Utilisateurs de test du realm `collector` : `seller-test` (seller, buyer), `buye
 |---|---|
 | Arrêter (données conservées) | `npm run dev:down` |
 | Repartir de zéro (données supprimées) | `npm run dev:down -- -v` |
+| Charger les données de démonstration (boutiques et articles) | `npm run seed:demo` |
 | Nouvelle variable dans `.env.example` | `npm run env:init` (complète `.env` sans rien écraser) |
 | Vérifier le code avant un commit | `npm run lint`, `npm run typecheck`, `npm run test:coverage`, `npm run format:check` |
 
