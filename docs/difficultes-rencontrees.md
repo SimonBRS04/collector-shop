@@ -12,6 +12,7 @@ Chaque PR qui rencontre une difficulté ajoute sa ligne.
 | Dependabot propose TypeScript 7 | Mise à jour automatique d'une version majeure | La CI bloque la PR (installation impossible), PR fermée | PR #57, [capture](captures/pr-57-dependabot-typescript7-bloquee.png), [détail](captures/pr-57-dependabot-typescript7-detail.png) |
 | Avertissement Vite « ESM chargé comme CommonJS » | Projet non déclaré comme module ES | `"type": "module"` dans `package.json` | PR #47 |
 | Bibliothèque de métriques dépréciée | `prom-client` renommé `@prometheus-io/client` par l'organisation Prometheus | Remplacement, même API | PR #49 |
+| Tests d'intégration en échec aléatoire (« Another migration is already running ») | Les fichiers de test tournent en parallèle et le verrou des migrations est commun à toute la base | Verrou désactivé dans les tests seulement (chaque fichier migre son propre schéma) ; conservé pour les vraies migrations | Ticket #12 (US-A0) |
 
 ## Sécurité et pipeline
 
