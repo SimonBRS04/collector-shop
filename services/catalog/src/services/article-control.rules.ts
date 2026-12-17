@@ -26,14 +26,17 @@ interface ControlRule {
 }
 
 // Direct exchanges between buyers and sellers are forbidden: no e-mail, no phone number.
-// The patterns have no nested repetition, so a crafted text cannot make them slow (ReDoS).
-const EMAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/;
+// Patterns are kept simple so that a crafted text cannot make them slow (ReDoS): the e-mail
+// pattern is checked word by word, from the start to the end of each word.
+const WORD_SEPARATORS = /[\s,;:()<>"']+/;
+const EMAIL = /^[\w.+-]+@[\w-]+\.[\w.-]+$/;
 // French numbers, digit pairs with an optional separator:
 // 0612345678, 06 12 34 56 78, 06.12.34.56.78, 06-12-34-56-78, +33 6 12 34 56 78.
 const FRENCH_PHONE = /(?:\+33\s?|\b0)[1-9][\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}\b/;
 
 export function containsContactDetails(text: string): boolean {
-  return EMAIL.test(text) || FRENCH_PHONE.test(text);
+  const hasEmail = text.split(WORD_SEPARATORS).some((word) => EMAIL.test(word));
+  return hasEmail || FRENCH_PHONE.test(text);
 }
 
 export const CONTROL_RULES: ControlRule[] = [

@@ -70,6 +70,8 @@ describe('US-A2 — contact details detection', () => {
   it.each([
     'write to jean.dupont@mail.fr',
     'JEAN@MAIL.COM',
+    'mail: jean@mail.fr, thanks',
+    '(jean@mail.fr)',
     'call 0612345678',
     'call 06 12 34 56 78',
     'call 06.12.34.56.78',
@@ -85,6 +87,7 @@ describe('US-A2 — contact details detection', () => {
     'Price 149.90 €, shipping 8 €',
     'Reference 2024-06-12',
     'Size 42, worn twice',
+    'Signed @ the 1999 convention',
   ])('does not flag "%s"', (text) => {
     expect(containsContactDetails(text)).toBe(false);
   });
