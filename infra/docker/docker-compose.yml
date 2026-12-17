@@ -1,6 +1,6 @@
 # Local development environment. From the repository root:
 #   npm run env:init   (once: creates .env with random passwords)
-#   npm run dev:up     (starts everything and waits until every component is healthy)
+#   npm run dev:up     (builds the services, starts everything, waits until all is healthy)
 #   npm run dev:down   (stops everything; the data is kept in the volumes)
 name: collector
 
@@ -83,6 +83,24 @@ services:
       timeout: 5s
       retries: 12
       start_period: 60s
+
+  catalog:
+    build:
+      context: ../.. # repository root: the image also needs packages/shared
+      dockerfile: services/catalog/Dockerfile
+    environment:
+      DATABASE_URL: postgres://catalog:${CATALOG_DB_PASSWORD:?run npm run env:init}@postgres:5432/catalog
+      # Tokens are issued to http://localhost:8080 (the address the browser uses),
+      # while the keys are fetched through the internal network.
+      KEYCLOAK_ISSUER: http://localhost:8080/realms/collector
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/collector/protocol/openid-connect/certs
+    ports:
+      - '127.0.0.1:3001:3000' # catalog API: http://localhost:3001
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
 
 volumes:
   postgres-data:
