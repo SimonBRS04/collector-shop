@@ -8,5 +8,8 @@ export function createPool(connectionString: string): pg.Pool {
   return new pg.Pool({ connectionString, max: 10 });
 }
 
-/** The part of the pool the routes rely on: lets the tests replace the database with a fake. */
-export type Database = Pick<pg.Pool, 'query'>;
+/**
+ * The part of the pool the code relies on: lets the tests replace the database with a fake.
+ * query: one statement; connect: a dedicated connection, for transactions.
+ */
+export type Database = Pick<pg.Pool, 'query' | 'connect'>;
