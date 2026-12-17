@@ -3,16 +3,19 @@ import {
   createMetrics,
   createRateLimiter,
   notFoundHandler,
+  type Auth,
   type Logger,
 } from '@collector/shared';
 import express from 'express';
 import helmet from 'helmet';
 import type { Database } from './database.ts';
 import { healthRouter } from './routes/health.routes.ts';
+import { shopsRouter } from './routes/shops.routes.ts';
 
 interface Dependencies {
   db: Database;
   logger: Logger;
+  auth: Auth; // Keycloak token checks; the tests give one built on local keys
   rateLimitPerMinute: number;
 }
 
@@ -20,7 +23,7 @@ interface Dependencies {
  * Builds the HTTP application. The order of the middlewares matters:
  * metrics first (every request is measured), error handling last.
  */
-export function createApp({ db, logger, rateLimitPerMinute }: Dependencies): express.Express {
+export function createApp({ db, logger, auth, rateLimitPerMinute }: Dependencies): express.Express {
   const { metricsMiddleware, metricsHandler } = createMetrics('catalog');
   const app = express();
 
@@ -31,6 +34,7 @@ export function createApp({ db, logger, rateLimitPerMinute }: Dependencies): exp
 
   app.get('/metrics', metricsHandler);
   app.use(healthRouter(db));
+  app.use(shopsRouter(db, auth));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));

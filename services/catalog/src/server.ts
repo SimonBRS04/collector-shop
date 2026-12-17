@@ -1,6 +1,6 @@
 // Entry point: reads the configuration, connects to the database and starts listening.
 // Kept minimal on purpose: the behaviour is in app.ts, which the tests cover.
-import { createLogger } from '@collector/shared';
+import { createAuth, createLogger, remoteKeys } from '@collector/shared';
 import { createApp } from './app.ts';
 import { loadCatalogConfig } from './config/config.ts';
 import { createPool } from './database.ts';
@@ -8,7 +8,12 @@ import { createPool } from './database.ts';
 const config = loadCatalogConfig();
 const logger = createLogger('catalog', config.LOG_LEVEL);
 const pool = createPool(config.DATABASE_URL);
-const app = createApp({ db: pool, logger, rateLimitPerMinute: config.RATE_LIMIT_PER_MINUTE });
+const auth = createAuth({
+  issuer: config.KEYCLOAK_ISSUER,
+  audience: config.KEYCLOAK_AUDIENCE,
+  keys: remoteKeys(config.KEYCLOAK_JWKS_URL),
+});
+const app = createApp({ db: pool, logger, auth, rateLimitPerMinute: config.RATE_LIMIT_PER_MINUTE });
 
 const server = app.listen(config.PORT, () => {
   logger.info({ port: config.PORT }, 'catalog service started');
