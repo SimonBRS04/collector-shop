@@ -1,14 +1,19 @@
-import type { Auth } from '@collector/shared';
+import type { Auth, Publish } from '@collector/shared';
 import { Router } from 'express';
 import { articlesController } from '../controllers/articles.controller.ts';
 import type { Database } from '../database.ts';
 
-/** Article routes. Submitting an article is reserved to connected sellers. */
-export function articlesRouter(db: Database, { requireAuth, requireRole }: Auth): Router {
+/** Article routes, reserved to connected sellers. */
+export function articlesRouter(
+  db: Database,
+  { requireAuth, requireRole }: Auth,
+  publish: Publish,
+): Router {
   const router = Router();
-  const controller = articlesController(db);
+  const controller = articlesController(db, publish);
 
   router.post('/articles', requireAuth, requireRole('seller'), controller.submit);
+  router.patch('/articles/:id/price', requireAuth, requireRole('seller'), controller.updatePrice);
 
   return router;
 }

@@ -1,6 +1,12 @@
-import { HttpError } from '@collector/shared';
-import type { Database } from '../database.ts';
-import { insertArticle, type Article } from '../repositories/articles.repository.ts';
+import { randomUUID } from 'node:crypto';
+import { HttpError, PRICE_CHANGED, type PriceChangedEvent, type Publish } from '@collector/shared';
+import { withTransaction, type Database } from '../database.ts';
+import {
+  findArticlePriceForUpdate,
+  insertArticle,
+  savePriceChange,
+  type Article,
+} from '../repositories/articles.repository.ts';
 import { categoryExists } from '../repositories/categories.repository.ts';
 import { findShopById } from '../repositories/shops.repository.ts';
 import { controlArticle, type ArticleToControl } from './article-control.rules.ts';
@@ -34,4 +40,49 @@ export async function submitArticle(
 
   const { status, reasons } = controlArticle(submitted);
   return insertArticle(db, { ...submitted, status, rejectionReasons: reasons });
+}
+
+/**
+ * US-B2: the owner of an article changes its price. The new price, its history line and the
+ * PriceChanged event are saved together: the transaction is committed only once RabbitMQ has
+ * confirmed the event. If the broker does not answer, nothing changes and the seller gets 503.
+ * The same price again changes nothing (no history line, no event).
+ */
+export async function changePrice(
+  db: Database,
+  publish: Publish,
+  sellerId: string,
+  articleId: string,
+  newPriceCents: number,
+): Promise<{ id: string; priceCents: number }> {
+  return withTransaction(db, async (tx) => {
+    const article = await findArticlePriceForUpdate(tx, articleId);
+    if (!article) {
+      throw new HttpError(404, 'Article not found');
+    }
+    if (article.sellerId !== sellerId) {
+      throw new HttpError(403, 'You can only change the price of your own articles');
+    }
+
+    if (newPriceCents !== article.priceCents) {
+      const changedAt = await savePriceChange(tx, articleId, article.priceCents, newPriceCents);
+      const event: PriceChangedEvent = {
+        eventId: randomUUID(),
+        type: 'PriceChanged',
+        occurredAt: changedAt.toISOString(),
+        articleId,
+        title: article.title,
+        sellerId,
+        oldPriceCents: article.priceCents,
+        newPriceCents,
+      };
+      try {
+        await publish(PRICE_CHANGED, event);
+      } catch {
+        // The error is logged by the publisher; the transaction is cancelled.
+        throw new HttpError(503, 'Price change unavailable, please try again later');
+      }
+    }
+    return { id: articleId, priceCents: newPriceCents };
+  });
 }

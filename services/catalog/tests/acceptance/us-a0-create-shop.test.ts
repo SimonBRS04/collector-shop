@@ -23,7 +23,7 @@ beforeAll(async () => {
   identity = await createTestIdentityProvider();
   const auth = createAuth({ issuer: TEST_ISSUER, audience: TEST_AUDIENCE, keys: identity.keys });
   const logger = { error: vi.fn() } as unknown as Logger;
-  app = createApp({ db: database.pool, logger, auth, rateLimitPerMinute: 1000 });
+  app = createApp({ db: database.pool, logger, auth, rateLimitPerMinute: 1000, publish: vi.fn() });
 });
 
 afterAll(async () => {
