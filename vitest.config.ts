@@ -11,7 +11,8 @@ export default defineConfig({
       provider: 'v8',
       include: ['packages/*/src/**/*.ts', 'services/*/src/**/*.ts'],
       // Entry points only wire things together (start, stop); their logic lives in tested modules.
-      exclude: ['services/*/src/server.ts'],
+      // The test helpers of the shared package are tooling for the tests, not production code.
+      exclude: ['services/*/src/server.ts', 'packages/shared/src/testing.ts'],
       // "text" for the terminal, "lcov" for SonarQube Cloud
       reporter: ['text', 'lcov'],
       reportsDirectory: 'coverage',

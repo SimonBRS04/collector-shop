@@ -1,8 +1,8 @@
-import { currentUser, validate } from '@collector/shared';
+import { currentUser, validate, type Publish } from '@collector/shared';
 import type { RequestHandler } from 'express';
 import { z } from 'zod';
 import type { Database } from '../database.ts';
-import { submitArticle } from '../services/articles.service.ts';
+import { changePrice, submitArticle } from '../services/articles.service.ts';
 
 // Upper bound of the amounts (1,000,000 €): keeps them far from the database integer limit.
 const MAX_CENTS = 100_000_000;
@@ -24,7 +24,18 @@ export const submitArticleSchema = z.object({
   photos: z.array(z.url({ protocol: /^https$/ }).max(2048)).max(10),
 });
 
-export function articlesController(db: Database) {
+/** Path of PATCH /articles/:id/price: an unknown format gives 400, not a database error. */
+export const articleIdSchema = z.object({ id: z.uuid() });
+
+/**
+ * Body of PATCH /articles/:id/price. Here the price is checked at once (400): there is no
+ * control step afterwards, the article stays as it is.
+ */
+export const changePriceSchema = z.object({
+  priceCents: z.number().int().min(1).max(MAX_CENTS),
+});
+
+export function articlesController(db: Database, publish: Publish) {
   /** POST /articles: the seller is the connected user. */
   const submit: RequestHandler = async (req, res) => {
     const submitted = validate(submitArticleSchema, req.body);
@@ -32,5 +43,12 @@ export function articlesController(db: Database) {
     res.status(201).json(article);
   };
 
-  return { submit };
+  /** PATCH /articles/:id/price: only the owner of the article can change its price. */
+  const updatePrice: RequestHandler = async (req, res) => {
+    const { id } = validate(articleIdSchema, req.params);
+    const { priceCents } = validate(changePriceSchema, req.body);
+    res.json(await changePrice(db, publish, currentUser(res).id, id, priceCents));
+  };
+
+  return { submit, updatePrice };
 }

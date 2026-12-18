@@ -94,6 +94,7 @@ services:
       # while the keys are fetched through the internal network.
       KEYCLOAK_ISSUER: http://localhost:8080/realms/collector
       KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/collector/protocol/openid-connect/certs
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:?run npm run env:init}:${RABBITMQ_PASSWORD:?run npm run env:init}@rabbitmq:5672
     ports:
       - '127.0.0.1:3001:3000' # catalog API: http://localhost:3001
     depends_on:
@@ -101,6 +102,10 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    # The service exits if it loses RabbitMQ: Docker restarts it, and it reconnects at startup.
+    restart: unless-stopped
 
 volumes:
   postgres-data:
