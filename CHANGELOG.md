@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/SimonBRS04/collector-shop/compare/v0.3.0...v0.4.0) (2026-12-18)
+
+
+### Fonctionnalités
+
+* **catalog:** change the price of an article ([#68](https://github.com/SimonBRS04/collector-shop/issues/68)) ([4394554](https://github.com/SimonBRS04/collector-shop/commit/43945545f9aaa29fb7808ca1815218fe0f5381e5)), closes [#16](https://github.com/SimonBRS04/collector-shop/issues/16)
+
 ## [0.3.0](https://github.com/SimonBRS04/collector-shop/compare/v0.2.0...v0.3.0) (2026-12-17)
 
 
