@@ -46,7 +46,7 @@ services:
       start_period: 20s
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2-5
+    image: quay.io/keycloak/keycloak:26.8.3-0
     # Development mode (plain HTTP on localhost); the Minikube deployment uses "start".
     # --import-realm creates the collector realm on the first start only.
     command: ['start-dev', '--import-realm']
