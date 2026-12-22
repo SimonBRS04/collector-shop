@@ -15,7 +15,7 @@ jobs:
     name: Release please
     runs-on: ubuntu-latest
     steps:
-      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           # Personal access token: a PR opened with the default GITHUB_TOKEN would not trigger
           # the required checks (GitHub rule), so the release PR could never be merged on protected main.
